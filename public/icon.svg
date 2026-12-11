@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-labelledby="icon-title">
+  <title id="icon-title">Scales of justice</title>
+  <rect width="32" height="32" rx="7" fill="#0c1b33"/>
+  <g transform="translate(4 4)" fill="none" stroke="#e4c99a" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7">
+    <path d="M12 1.6v3.8"/>
+    <path d="M3 5.4h18"/>
+    <path d="M6.1 5.4V9.9M17.9 5.4V9.9"/>
+    <circle cx="6.1" cy="14.3" r="4.35"/>
+    <circle cx="17.9" cy="14.3" r="4.35"/>
+    <path d="M10.45 14.3h3.1" stroke-width="2.4"/>
+  </g>
+  <g transform="translate(4 4)" fill="#e4c99a">
+    <circle cx="12" cy="1.6" r="1.05"/>
+    <circle cx="6.1" cy="14.3" r="1.35"/>
+    <circle cx="17.9" cy="14.3" r="1.35"/>
+    <rect x="11.15" y="13.15" width="1.7" height="2.3" rx="0.45"/>
+  </g>
+</svg>

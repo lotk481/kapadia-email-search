@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-source), "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --color-navy-950: #07111f;
+  --color-navy-900: #0c1b33;
+  --color-navy-800: #16345c;
+  --color-navy-700: #1d406e;
+  --color-brass-100: #f6efe3;
+  --color-brass-300: #e4c99a;
+  --color-brass-500: #a7844e;
+  --color-brass-700: #6d4e24;
+  --color-paper: #f3f0e8;
+  --color-card: #fffcf7;
+  --color-ink: #17202b;
+  --color-muted: #5e6a78;
+  --color-line: #e2dacd;
+  --color-inbound: #1d4e89;
+  --color-outbound: #1d6b45;
+  --color-draft: #8a5a12;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+
+::selection {
+  color: #0c1b33;
+  background: #e4c99a;
+}
+
+:focus-visible {
+  outline: 2px solid #8a6433;
+  outline-offset: 2px;
+}
+
+.email-body {
+  max-width: 68ch;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+  font-size: 0.98rem;
+  line-height: 1.65;
+}
+
+.email-body p {
+  margin: 0.7em 0;
+}
+
+.email-body a {
+  color: var(--color-navy-700);
+  text-underline-offset: 2px;
+  text-decoration: underline;
+}
+
+.email-body ol,
+.email-body ul {
+  margin: 0.7em 0;
+  padding-left: 1.25rem;
+}
+
+.email-body blockquote {
+  margin: 0.8em 0;
+  border-left: 2px solid var(--color-line);
+  color: var(--color-muted);
+  padding-left: 0.9rem;
+}
+
+mark {
+  border-radius: 0.15rem;
+  background: #f3e2c2;
+  padding: 0 0.12em;
+  color: inherit;
+}
+
+.print-only {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .email-body {
+    font-size: 0.92rem;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  .print-log {
+    max-width: 780px;
+    margin: 0 auto;
+    color: #17202b;
+    font-family: "Source Sans 3", "Segoe UI", sans-serif;
+  }
+
+  .print-log h1 {
+    margin: 0.2rem 0 0.4rem;
+    font-family: Georgia, serif;
+    font-size: 1.6rem;
+  }
+
+  .print-log h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1rem;
+  }
+
+  .print-log article {
+    break-inside: avoid;
+    border-top: 1px solid #d9d3c7;
+    padding: 0.85rem 0;
+  }
+
+  .print-log p {
+    margin: 0.15rem 0;
+    font-size: 0.92rem;
+  }
+
+  @page {
+    margin: 0.7in;
+  }
+}
