@@ -1,0 +1,10 @@
+{
+  "clientId": "599833f7-ddd0-4a23-af13-84acd5679873",
+  "tenantId": "7b34d04d-542a-4091-b880-d17f7750dea9",
+  "redirectUri": "https://lotk481.github.io/kapadia-email-search/",
+  "scopes": [
+    "User.Read",
+    "Mail.Read",
+    "Mail.Read.Shared"
+  ]
+}
