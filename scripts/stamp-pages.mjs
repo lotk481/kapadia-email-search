@@ -12,11 +12,14 @@ const shimTag = `<script>${match[1]}</script>`;
 
 function stampHtml(file) {
   const html = readFileSync(file, "utf8");
-  const stripped = html.replace(/<script>\/\* Matter Mail fix[\s\S]*?<\/script>/g, "");
-  if (!stripped.includes("<head")) {
+  if (!html.includes("<head")) {
     throw new Error(`No <head> in ${file}`);
   }
-  const stamped = stripped.replace(/<head([^>]*)>/, `<head$1>${shimTag}`);
+  const headMatch = html.match(/<head[^>]*>/);
+  if (!headMatch) throw new Error(`No <head> in ${file}`);
+  const headAt = headMatch.index + headMatch[0].length;
+  const alreadyFirst = html.slice(headAt, headAt + 80).includes("Matter Mail fix");
+  const stamped = alreadyFirst ? html : html.replace(headMatch[0], `${headMatch[0]}${shimTag}`);
   if (!stamped.includes("history.pushState") || !stamped.includes("history.replaceState")) {
     throw new Error(`History shim missing after stamp: ${file}`);
   }

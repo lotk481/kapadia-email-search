@@ -31,6 +31,7 @@ export type MailMessage = {
   bodyContentType: "html" | "text";
   body: string;
   bodyLoaded: boolean;
+  webLink?: string;
 };
 
 export type ThreadGroup = {

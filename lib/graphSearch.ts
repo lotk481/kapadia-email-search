@@ -20,6 +20,7 @@ export const SEARCH_SELECT = [
   "isDraft",
   "hasAttachments",
   "bodyPreview",
+  "webLink",
 ].join(",");
 
 export const BODY_SELECT = `${SEARCH_SELECT},body`;
@@ -98,6 +99,7 @@ type GraphMessage = {
   isDraft?: boolean;
   hasAttachments?: boolean;
   bodyPreview?: string;
+  webLink?: string;
   body?: { contentType?: string; content?: string };
   attachments?: GraphAttachment[];
 };
@@ -140,6 +142,7 @@ export function toMailMessage(raw: GraphMessage, mailbox: string): MailMessage |
     hasAttachments: !!raw.hasAttachments || attachments.length > 0,
     attachments,
     bodyPreview: raw.bodyPreview?.trim() || "",
+    webLink: raw.webLink?.trim() || undefined,
     bodyContentType: contentType,
     body,
     bodyLoaded: body.length > 0,

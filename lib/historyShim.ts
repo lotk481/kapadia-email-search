@@ -1,6 +1,26 @@
-export const HISTORY_SHIM = `/* Matter Mail fix 2026-12-11: Office.js sets history.pushState/replaceState to null, which crashes the Next.js router on search. Keep the last working functions and restore them if overwritten. */
-(function(){var H=window.History&&History.prototype;var sp=(H&&typeof H.pushState==="function")?H.pushState:history.pushState;var sr=(H&&typeof H.replaceState==="function")?H.replaceState:history.replaceState;
-function keep(){try{if(typeof history.pushState==="function"){sp=history.pushState;}else if(typeof sp==="function"){history.pushState=sp;}if(typeof history.replaceState==="function"){sr=history.replaceState;}else if(typeof sr==="function"){history.replaceState=sr;}}catch(e){}}
-keep();setInterval(keep,50);
-["submit","click","keydown","pointerdown","popstate","hashchange"].forEach(function(ev){window.addEventListener(ev,keep,true);});
+export const HISTORY_SHIM = `/* Matter Mail fix: Office.js sets history.pushState and history.replaceState to null, which crashes the Next.js router on the next search. Ignore null assignments so a real function stays installed. */
+(function(){
+  var proto=window.History&&window.History.prototype;
+  function native(name){
+    var fromProto=proto&&proto[name];
+    if(typeof fromProto==="function") return fromProto;
+    var current=history[name];
+    return typeof current==="function"?current:function(){};
+  }
+  function guard(name){
+    var current=native(name);
+    try{
+      Object.defineProperty(history,name,{
+        configurable:true,
+        enumerable:true,
+        get:function(){return current;},
+        set:function(value){if(typeof value==="function") current=value;}
+      });
+    }catch(e){
+      if(typeof history[name]!=="function") history[name]=current;
+    }
+  }
+  guard("pushState");
+  guard("replaceState");
+  window.__kapadiaNativeHistory={pushState:native("pushState"),replaceState:native("replaceState")};
 })();`;

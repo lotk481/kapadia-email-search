@@ -27,9 +27,9 @@ function sourceFiles(dir: string): string[] {
 describe("shipped source", () => {
   it("keeps the Office.js history shim that restores pushState and replaceState", () => {
     expect(HISTORY_SHIM).toContain("history.pushState");
-    expect(HISTORY_SHIM).toContain("history.replaceState");
-    expect(HISTORY_SHIM).toContain("setInterval(keep,50)");
-    expect(HISTORY_SHIM).toContain("Office.js sets history.pushState/replaceState to null");
+    expect(HISTORY_SHIM).toContain('guard("replaceState")');
+    expect(HISTORY_SHIM).toContain("Object.defineProperty");
+    expect(HISTORY_SHIM).toContain("Office.js sets history.pushState and history.replaceState to null");
   });
 
   it("draws the search mark as scales whose pans read as binoculars", () => {
