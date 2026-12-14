@@ -11,7 +11,9 @@
   --color-brass-300: #e4c99a;
   --color-brass-500: #a7844e;
   --color-brass-700: #6d4e24;
-  --color-paper: #f3f0e8;
+  --color-paper: #1e4f8f;
+  --color-on-blue: #f4f8fc;
+  --color-on-blue-muted: #d5e4f6;
   --color-card: #fffcf7;
   --color-ink: #17202b;
   --color-muted: #5e6a78;
@@ -28,6 +30,10 @@ html {
 body {
   margin: 0;
   background: var(--color-paper);
+  color: var(--color-on-blue);
+}
+
+.bg-card {
   color: var(--color-ink);
 }
 

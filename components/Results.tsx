@@ -12,6 +12,7 @@ import { emailHtml, highlightPlain } from "@/lib/html";
 import { groupDays, groupThreads } from "@/lib/messages";
 import type { Direction, MailMessage, ResultFilters } from "@/lib/types";
 import { AttachmentIcon, ChevronIcon } from "@/components/icons";
+import { OpenInOutlook } from "@/components/OpenInOutlook";
 
 const DIRECTIONS: Direction[] = ["inbound", "outbound", "draft"];
 
@@ -52,9 +53,13 @@ function MessageCard(props: {
             </span>
           ))}
         </span>
-        <time className="ml-auto text-xs text-muted" dateTime={props.message.receivedDateTime} title={formatStampET(props.message.receivedDateTime)}>
+        <time className="text-xs text-muted" dateTime={props.message.receivedDateTime} title={formatStampET(props.message.receivedDateTime)}>
           {formatStampET(props.message.receivedDateTime)}
         </time>
+        <OpenInOutlook
+          message={props.message}
+          className="text-sm font-semibold text-navy-800 underline-offset-2 hover:underline"
+        />
       </div>
       <dl className="mt-3 grid gap-1 text-sm">
         <div className="grid grid-cols-[3.4rem_minmax(0,1fr)] gap-2">
@@ -124,13 +129,13 @@ export function Results(props: {
   if (!props.activeQuery || props.messages === null) {
     return (
       <section className="mx-auto max-w-4xl px-3 py-6 sm:px-8 sm:py-14">
-        <p className="text-[0.68rem] font-semibold tracking-[0.12em] text-brass-700 uppercase sm:tracking-[0.18em]">
+        <p className="text-[0.68rem] font-semibold tracking-[0.12em] text-brass-300 uppercase sm:tracking-[0.18em]">
           {FIRM.legalName}
         </p>
-        <h1 className="mt-3 max-w-xl font-serif text-3xl leading-tight text-navy-950 sm:text-5xl">
+        <h1 className="mt-3 max-w-xl font-serif text-3xl leading-tight text-on-blue sm:text-5xl">
           Matter mail, most recent first.
         </h1>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-muted">
+        <p className="mt-4 max-w-2xl text-base leading-7 text-on-blue-muted">
           Search a matter number, client surname, or property address across the firm mailboxes.
           Results stay on that matter, with the newest message first.
         </p>
@@ -148,8 +153,8 @@ export function Results(props: {
         Microsoft 365 · read-only search. Messages are not marked read.
       </p>
       <header>
-        <h1 className="font-serif text-3xl text-navy-950">Results for “{props.activeQuery}”</h1>
-        <p className="mt-1 text-sm text-muted">Microsoft 365 · {FIRM.shortName}</p>
+        <h1 className="font-serif text-3xl text-on-blue">Results for “{props.activeQuery}”</h1>
+        <p className="mt-1 text-sm text-on-blue-muted">Microsoft 365 · {FIRM.shortName}</p>
       </header>
       <div className="mt-4 flex max-w-full flex-wrap items-center gap-2">
         <div className="flex max-w-full flex-wrap rounded-xl border border-line bg-card p-1" role="group" aria-label="View">
@@ -168,13 +173,13 @@ export function Results(props: {
             Oldest first
           </button>
         </div>
-        <p className="text-sm text-muted" aria-live="polite">
+        <p className="text-sm text-on-blue-muted" aria-live="polite">
           {props.loading
             ? "Searching…"
             : `${props.filtered.length} messages · ${threads.length} threads${props.filling ? " · filling in replies" : ""}`}
         </p>
       </div>
-      <div className="mt-4 rounded-2xl border border-line bg-card p-3">
+      <div className="mt-4 rounded-2xl border border-line bg-card p-3 text-ink">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {DIRECTIONS.map((direction) => (
             <label key={direction} className="inline-flex items-center gap-2 text-sm">
@@ -242,16 +247,20 @@ export function Results(props: {
         <div className="mt-4 space-y-3" data-testid="thread-list">
           {threads.map((thread) => {
             const open = props.expanded === thread.conversationId;
+            const latest = thread.messages.reduce((best, message) =>
+              Date.parse(message.receivedDateTime) > Date.parse(best.receivedDateTime) ? message : best,
+            );
             return (
               <article
                 key={thread.conversationId}
                 id={`thread-${thread.conversationId}`}
                 data-testid={`thread-${thread.conversationId}`}
-                className={`overflow-hidden rounded-2xl border bg-card shadow-sm ${open ? "border-brass-500" : "border-line"}`}
+                className={`overflow-hidden rounded-2xl border bg-card text-ink shadow-sm ${open ? "border-brass-500" : "border-line"}`}
               >
+                <div className="flex items-start">
                 <button
                   type="button"
-                  className="flex w-full flex-wrap items-start gap-x-3 gap-y-1 px-3 py-3 text-left sm:px-5 sm:py-4"
+                  className="flex min-w-0 flex-1 flex-wrap items-start gap-x-3 gap-y-1 px-3 py-3 text-left sm:px-5 sm:py-4"
                   aria-expanded={open}
                   onClick={() => props.onToggleThread(thread.conversationId)}
                 >
@@ -279,6 +288,11 @@ export function Results(props: {
                     />
                   </span>
                 </button>
+                <OpenInOutlook
+                  message={latest}
+                  className="mt-4 mr-4 shrink-0 text-sm font-semibold text-navy-800 underline-offset-2 hover:underline"
+                />
+                </div>
                 {open
                   ? thread.messages.map((message) => (
                       <MessageCard
@@ -298,13 +312,13 @@ export function Results(props: {
         <div className="mt-4 space-y-6">
           {days.map((day) => (
             <section key={day.dateKey}>
-              <h2 className="font-serif text-xl text-navy-900">{day.label}</h2>
-              <div className="mt-2 overflow-hidden rounded-2xl border border-line bg-card">
+              <h2 className="font-serif text-xl text-on-blue">{day.label}</h2>
+              <div className="mt-2 overflow-hidden rounded-2xl border border-line bg-card text-ink">
                 {day.messages.map((message) => (
+                  <div key={`${message.mailbox}-${message.id}`} className="flex items-start border-t border-line first:border-t-0">
                   <button
-                    key={`${message.mailbox}-${message.id}`}
                     type="button"
-                    className="block w-full border-t border-line px-4 py-3 text-left first:border-t-0 hover:bg-paper"
+                    className="block min-w-0 flex-1 px-4 py-3 text-left hover:bg-brass-100"
                     onClick={() => props.onOpenThread(message.conversationId)}
                   >
                     <span className="flex flex-wrap items-center gap-2">
@@ -319,6 +333,11 @@ export function Results(props: {
                       dangerouslySetInnerHTML={{ __html: highlightPlain(message.bodyPreview, highlightQuery) }}
                     />
                   </button>
+                  <OpenInOutlook
+                    message={message}
+                    className="mt-3 mr-4 shrink-0 text-sm font-semibold text-navy-800 underline-offset-2 hover:underline"
+                  />
+                  </div>
                 ))}
               </div>
             </section>

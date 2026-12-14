@@ -26,8 +26,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
-      <body className="bg-paper font-sans text-ink antialiased">
+    <html lang="en" className={`${sans.variable} ${serif.variable}`} suppressHydrationWarning>
+      <body className="bg-paper font-sans text-on-blue antialiased" suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: HISTORY_SHIM }} />
         {children}
       </body>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   completeRedirectSignIn,
   getAccessToken,
@@ -19,7 +19,7 @@ import {
 } from "@/lib/firm";
 import { clearSearchCache, hydrateConversation, mergeHydrated, searchMatterMail } from "@/lib/graphSearch";
 import { applyFilters } from "@/lib/messages";
-import { detectOutlookMessage } from "@/lib/outlook";
+import { watchOutlookItem } from "@/lib/outlook";
 import type { AuthStatus, MailMessage, RecentSearch, ResultFilters } from "@/lib/types";
 import { ExportMenu } from "@/components/ExportMenu";
 import { JusticeSearchIcon } from "@/components/icons";
@@ -56,8 +56,23 @@ function readRecent(): RecentSearch[] {
   }
 }
 
+function replaceQuery(params: URLSearchParams) {
+  if (typeof window === "undefined") return;
+  const qs = params.toString();
+  const next = `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`;
+  const native = (window as unknown as { __kapadiaNativeHistory?: { replaceState?: (state: unknown, title: string, url: string) => void } })
+    .__kapadiaNativeHistory?.replaceState;
+  try {
+    if (typeof native === "function") native.call(window.history, window.history.state, "", next);
+    else if (typeof window.history.replaceState === "function") {
+      window.history.replaceState(window.history.state, "", next);
+    }
+  } catch {
+    /* Outlook can block history updates. The search itself still stays on screen. */
+  }
+}
+
 export function Workspace() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [status, setStatus] = useState<AuthStatus | null>(null);
   const [ready, setReady] = useState(false);
@@ -88,17 +103,21 @@ export function Workspace() {
   const [now] = useState(() => new Date());
   const requestRef = useRef(0);
   const tokenRef = useRef("");
-  const startedRef = useRef(false);
+  const urlSearchStarted = useRef(false);
+  const lastOutlookItemRef = useRef("");
+  const activeQueryRef = useRef("");
   const selectedRef = useRef(selected);
   const viewRef = useRef(view);
   const orderRef = useRef(order);
   selectedRef.current = selected;
   viewRef.current = view;
   orderRef.current = order;
+  activeQueryRef.current = activeQuery;
+  const paramsRef = useRef(new URLSearchParams(searchParams.toString()));
 
   const writeUrl = useCallback(
     (next: { q?: string; view?: "threads" | "timeline"; order?: "newest" | "oldest"; thread?: string | null }) => {
-      const params = new URLSearchParams(searchParams.toString());
+      const params = paramsRef.current;
       if (next.q !== undefined) {
         if (next.q) params.set("q", next.q);
         else params.delete("q");
@@ -109,10 +128,9 @@ export function Workspace() {
         if (next.thread) params.set("thread", next.thread);
         else params.delete("thread");
       }
-      const qs = params.toString();
-      router.replace(qs ? `/?${qs}` : "/", { scroll: false });
+      replaceQuery(params);
     },
-    [router, searchParams],
+    [],
   );
 
   const remember = useCallback((value: string) => {
@@ -244,10 +262,10 @@ export function Workspace() {
   }, []);
 
   useEffect(() => {
-    if (!ready || startedRef.current) return;
+    if (!ready || urlSearchStarted.current) return;
+    urlSearchStarted.current = true;
     const initial = searchParams.get("q")?.trim() || "";
     if (initial.length < 2) return;
-    startedRef.current = true;
     void runSearch(initial, selectedRef.current, true);
   }, [ready, searchParams, runSearch]);
 
@@ -259,22 +277,18 @@ export function Workspace() {
 
   useEffect(() => {
     if (!ready) return;
-    let cancel = false;
-    detectOutlookMessage()
-      .then((found) => {
-        if (cancel || !found) return;
-        document.documentElement.dataset.outlook = "true";
-        setOutlookMatter(found.matterNumber);
-        if (!found.matterNumber || startedRef.current) return;
-        const current = new URLSearchParams(window.location.search).get("q")?.trim() || "";
-        if (current.length >= 2) return;
-        startedRef.current = true;
-        void runSearch(found.matterNumber, selectedRef.current, true);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancel = true;
-    };
+    return watchOutlookItem((found) => {
+      document.documentElement.dataset.outlook = "true";
+      const itemKey = found.itemId || found.subject;
+      if (itemKey && itemKey === lastOutlookItemRef.current) return;
+      const previous = lastOutlookItemRef.current;
+      lastOutlookItemRef.current = itemKey;
+      setOutlookMatter(found.matterNumber);
+      if (!found.matterNumber) return;
+      const urlQuery = new URLSearchParams(window.location.search).get("q")?.trim() || "";
+      if (!previous && (urlQuery.length >= 2 || activeQueryRef.current)) return;
+      void runSearch(found.matterNumber, selectedRef.current, true);
+    });
   }, [ready, runSearch]);
 
   useEffect(() => {
@@ -293,7 +307,7 @@ export function Workspace() {
   );
 
   return (
-    <div className="min-h-screen max-w-[100vw] bg-paper text-ink">
+    <div className="min-h-screen max-w-[100vw] bg-paper text-on-blue">
       <div className="no-print lg:grid lg:min-h-screen lg:grid-cols-[19.5rem_minmax(0,1fr)]">
         <Sidebar
           query={query}
@@ -337,7 +351,7 @@ export function Workspace() {
           onCloseMobile={() => setMobileOpen(false)}
         />
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-paper/90 px-3 py-3 lg:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 bg-paper px-3 py-3 lg:px-6">
             <button
               type="button"
               className="inline-flex items-center gap-2 rounded-lg border border-line bg-card px-3 py-2 text-sm font-semibold text-navy-900 lg:hidden"
@@ -346,7 +360,7 @@ export function Workspace() {
               <JusticeSearchIcon className="h-4 w-4" />
               Search
             </button>
-            <p className="hidden text-sm text-muted lg:block">
+            <p className="hidden text-sm text-on-blue-muted lg:block">
               {ready ? "Microsoft 365 workspace" : "Opening the workspace…"}
             </p>
             <ExportMenu
